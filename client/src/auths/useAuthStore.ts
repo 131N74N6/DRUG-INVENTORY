@@ -43,9 +43,9 @@ const signUpStore: StateCreator<SignUpState> = (set) => ({
     })
 });
 
-const useAuthStore = create<AuthState>()((...b) => ({
-    ...signInStore(...b),
-    ...signUpStore(...b)
+const useAuthStore = create<AuthState>()((...state) => ({
+    ...signInStore(...state),
+    ...signUpStore(...state)
 }));
 
 export default useAuthStore;
