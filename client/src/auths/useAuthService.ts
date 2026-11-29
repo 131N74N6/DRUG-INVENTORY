@@ -8,7 +8,7 @@ import useAlertStore from "./useAuthStore";
 
 export default function useAuthService() {
     const queryClient = useQueryClient();
-    const setMessage = useAlertStore((state) => state.);
+    const setMessage = useAlertStore((state) => state.setMessage);
 
     const signedInEmail = useAuthStore((state) => state.signedInEmail);
     const signedInPassword = useAuthStore((state) => state.signedInPassword);
