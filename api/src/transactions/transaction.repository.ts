@@ -29,4 +29,6 @@ class TransactionRepository {
     }
 }
 
-export default TransactionRepository;
+const transactionRepository = new TransactionRepository();
+
+export default transactionRepository;

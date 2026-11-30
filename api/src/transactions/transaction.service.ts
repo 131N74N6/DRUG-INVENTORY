@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 import { TTransaction } from "./transaction.model";
-import TransactionRepository from "./transaction.repository";
+import transactionRepository from "./transaction.repository";
 import { DrugStoreApiError } from "../error/error.service";
 
 class TransactionService {
@@ -12,21 +12,21 @@ class TransactionService {
     }
 
     async deleteAllTransactions() {
-        await new TransactionRepository().deleteAllTransactions();
+        await transactionRepository.deleteAllTransactions();
     }
 
     async deleteOneTransaction(id: string) {
         const transactionId = this.checkIdIsValid("Transaction", id);
-        await new TransactionRepository().deleteOneTransaction(transactionId);
+        await transactionRepository.deleteOneTransaction(transactionId);
     }
 
     async showAllTransactions(props: TTransaction["pagination"]) {
-        return await new TransactionRepository().showAllTransactions(props);
+        return await transactionRepository.showAllTransactions(props);
     }
 
     async showTransactionDetail(id: string) {
         const transactionId = this.checkIdIsValid("Transaction", id);
-        const transaction = await new TransactionRepository().showTransactionDetail(transactionId);
+        const transaction = await transactionRepository.showTransactionDetail(transactionId);
         
         if (!transaction) throw new DrugStoreApiError(404, "Transaction not found");
         return transaction;
