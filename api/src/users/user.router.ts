@@ -1,4 +1,4 @@
-import Elysia, { t } from "elysia";
+import Elysia from "elysia";
 import { userSchema } from "./user.model";
 import userController from "./user.controller";
 import { authMiddleware } from "../auths/auth.middleware";
