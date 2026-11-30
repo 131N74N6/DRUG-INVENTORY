@@ -1,4 +1,11 @@
+import type { ReactNode } from "react";
+
 export type AuthState = SignInState & SignUpState;
+
+export type IProtectedRoute = {
+    children: ReactNode;
+    roles?: string[];
+}
 
 export type SignInState = {
     signedInEmail: string;
