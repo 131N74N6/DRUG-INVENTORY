@@ -30,7 +30,7 @@ class CartRepository {
             created_at: new Date(),
             drugs: collectedDrugs,
             price_total: collectedDrugs.reduce((sum, drug) => sum + (drug.price * drug.quantity), 0)
-        });
+        }, { session });
     }
 
     async changeDrugsStock(props: TCart["changeStock"][], session?: ClientSession) {
