@@ -20,7 +20,11 @@ const app = new Elysia()
 .use(setupErrorHandler)
 .use(cors({
     credentials: true,
-    origin: ["http://localhost:5173", "http://localhost:3000"]
+    origin: [
+        "http://localhost:5173", 
+        "http://localhost:3000", 
+        "https://drug-inventory-be.vercel.app"
+    ]
 }))
 .use(cartRouters)
 .use(drugRouters)
