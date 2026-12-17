@@ -34,6 +34,9 @@ const app = new Elysia()
 .get("/", () => "🦊 Hello, this is Elysia")
 .get("/api", () => "🦊 Elysia API is ready")
 .get("/api/v1", () => "🦊 Elysia API current version: 1.0")
-.listen(port, () => console.log(`🦊 Elysia is running at http://localhost:${port}`));
+
+if (import.meta.env.NODE_ENV !== "production") {
+    app.listen(port, () => console.log(`🦊 Elysia is running at http://localhost:${port}`));
+}
 
 export default app;
