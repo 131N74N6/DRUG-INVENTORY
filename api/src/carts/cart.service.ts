@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 import { TCart } from "./cart.model";
 import cartRepository from "./cart.repository";
 import { DrugStoreApiError } from "../error/error.service";
-import { db } from "../mongodb/mongodb.service";
+import { db, startSession } from "../mongodb/mongodb.service";
 
 class CartService {
     async addToCart(props: TCart["addResult"]) {
@@ -10,7 +10,7 @@ class CartService {
     }
 
     async addToTransaction() {
-        const session = db().client.startSession();
+        const session = startSession();
 
         try {
             await session.withTransaction(async () => {
@@ -25,9 +25,11 @@ class CartService {
                     return { drug_id: drugId, quantity: drug.quantity }
                 });
 
-                await cartRepository.changeDrugsStock(drugToUpdate, session);
-                await cartRepository.addToTransaction(cartItems, session);
-                await cartRepository.deleteAllDrugsInCart(session);
+                await session.withTransaction(async () => {
+                    await cartRepository.changeDrugsStock(drugToUpdate, session);
+                    await cartRepository.addToTransaction(cartItems, session);
+                    await cartRepository.deleteAllDrugsInCart(session);
+                });
             });
         } catch (error: any) {
             if (error.message === "INSUFFICIENT_STOCK") {

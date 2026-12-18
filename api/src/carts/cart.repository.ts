@@ -1,13 +1,13 @@
 import { ClientSession, ObjectId } from "mongodb";
-import { db } from "../mongodb/mongodb.service";
+import { collection } from "../mongodb/mongodb.service";
 import { TCart } from "./cart.model";
 import { TDrug } from "../drugs/drug.model";
 import { TTransaction } from "../transactions/transaction.model";
 
 class CartRepository {
-    private carts = db().collection<TCart["data"]>("carts");
-    private drugs = db().collection<TDrug["data"]>("drugs");
-    private transactions = db().collection<TTransaction["data"]>("transactions");
+    private carts = collection<TCart["data"]>("carts");
+    private drugs = collection<TDrug["data"]>("drugs");
+    private transactions = collection<TTransaction["data"]>("transactions");
 
     async addToCart(props: TCart["addResult"]) {
         await this.carts.insertOne({

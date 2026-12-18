@@ -1,10 +1,10 @@
 import { ObjectId } from "mongodb";
-import { db } from "../mongodb/mongodb.service";
+import { collection } from "../mongodb/mongodb.service";
 import { TUser } from "./user.model";
 import { User } from "../auths/auth.model";
 
 class UserRepository {
-    private users = db().collection<Omit<User, "id">>("user");
+    private users = collection<Omit<User, "id">>("user");
 
     async changeOneUser(props: TUser["changeResult"]) {
         await this.users.updateOne({ _id: new ObjectId(props._id) }, {

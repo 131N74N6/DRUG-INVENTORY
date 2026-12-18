@@ -1,9 +1,9 @@
 import { ObjectId } from "mongodb";
-import { db } from "../mongodb/mongodb.service";
+import { collection } from "../mongodb/mongodb.service";
 import { TTransaction } from "./transaction.model";
 
 class TransactionRepository {
-    private transactions = db().collection<TTransaction["data"]>("transactions");
+    private transactions = collection<TTransaction["data"]>("transactions");
 
     async deleteAllTransactions() {
         await this.transactions.deleteMany();

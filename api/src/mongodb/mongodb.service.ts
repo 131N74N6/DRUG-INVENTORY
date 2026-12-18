@@ -1,20 +1,31 @@
-import { MongoClient } from "mongodb";
+import { MongoClient, Document, Collection, ClientSession } from "mongodb";
 
-const uri = import.meta.env.MONGODB_URI!;
-const dbName = import.meta.env.MONGODB_DB_NAME!;
+const uri = process.env.MONGODB_URI;
+const dbName = process.env.MONGODB_DB_NAME;
 
-export const mongoDbClient = new MongoClient(uri);
+let client: MongoClient | null = null;
 
-try {
-    await mongoDbClient.connect();
-    console.log("✅ database connection successfully");
-} catch (error) {
-    console.error("❎ database connection failed:", error);
-    process.exit(1);
+export function getClient(): MongoClient {
+    if (!client) {
+        if (!uri || !dbName) {
+            throw new Error("Service unavailable: database is not defined");
+        }
+        client = new MongoClient(uri, {
+            serverSelectionTimeoutMS: 5_000, // gagal cepat → error terkontrol per-request
+            maxPoolSize: 10,                 // satu pool dipakai bersama request konkuren
+        });
+    }
+    return client;
 }
 
-const connection = mongoDbClient.db(dbName);
-
 export function db() {
-    return connection;
+    return getClient().db(dbName);
+}
+
+export function collection<S extends Document>(name: string): Collection<S> {
+    return db().collection<S>(name);
+}
+
+export function startSession(): ClientSession {
+    return getClient().startSession();
 }
