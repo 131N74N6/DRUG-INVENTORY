@@ -4,11 +4,15 @@ import useNavbarStore from "./useNavbarStore";
 import cn from "../cores/cn.core";
 import { adminNavbar, cashierNavbar, pharmacistNavbar } from "./navbarContent";
 import { useNavigate } from "react-router-dom";
+import useAuthService from "../auths/useAuthService";
+import { Power } from "lucide-react";
 
 export default function Header(props?: INavbar) {
     const navigate = useNavigate();
     const isNavbarAppear = useNavbarStore((state) => state.isNavbarAppear);
     const setIsNavbarAppear = useNavbarStore((state) => state.setIsNavbarAppear);
+
+    const auth = useAuthService();
 
     function handleNavbarAppear() {
         setIsNavbarAppear(!isNavbarAppear);
@@ -35,6 +39,14 @@ export default function Header(props?: INavbar) {
                     `${isNavbarAppear ? "translate-x-0" : "-translate-x-full"}`,
                 )}
             >
+                <button
+                    className="disabled:cursor-not-allowed cursor-pointer text-white font-medium p-2"
+                    disabled={props?.is_processing}
+                    onClick={() => auth.signOut.mutate()}
+                >
+                    <Power size={22}/>
+                    Sign Out
+                </button>
                 {props?.role === "admin" ? adminNavbar.map((admin) => {
                     const Icon = admin.icon;
                     return (
