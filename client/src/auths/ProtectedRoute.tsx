@@ -1,5 +1,5 @@
 import useAuthService from "./useAuthService";
-import Loading from "./Loading";
+import BigCircle from "./loading/BigCircle";
 import { Navigate } from "react-router-dom";
 import type { IProtectedRoute } from "./authModel";
 
@@ -9,7 +9,7 @@ export default function ProtectedRoute(props: IProtectedRoute) {
     if (auth.showcurrentUser.isLoading || !auth.showcurrentUser.data) {
         return (
             <div className="flex justify-center h-screen items-center">
-                <Loading/>
+                <BigCircle/>
             </div>
         );
     }

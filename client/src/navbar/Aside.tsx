@@ -1,38 +1,19 @@
 import { useNavigate } from "react-router-dom";
 import type { INavbar } from "./navbarModel";
-import { Banknote, Pill, ShoppingCart, User, UserCircle } from "lucide-react";
+import { adminNavbar, cashierNavbar, pharmacistNavbar } from "./navbarContent";
 
-const adminNavbar = [
-    { icon: UserCircle, label: "Me", path: "/user/me" },
-    { icon: Pill, label: "Drugs", path: "/drugs" },
-    { icon: Banknote, label: "Transactions", path: "/transactions" },
-    { icon: User, label: "Users", path: "/user" },
-];
-
-const cashierNavbar = [
-    { icon: Pill, label: "Drugs", path: "/drugs" },
-    { icon: ShoppingCart, label: "Cart", path: "/cart" },
-    { icon: Banknote, label: "Transactions", path: "/transactions" },
-    { icon: UserCircle, label: "Me", path: "/user/me" }
-];
-
-const pharmacistNavbar = [
-    { icon: Pill, label: "Drugs", path: "/drugs" },
-    { icon: UserCircle, label: "Me", path: "/user/me" }
-];
-
-export default function Navbar(props?: INavbar) {
+export default function Aside(props?: INavbar) {
     const navigate = useNavigate();
 
     return (
-        <aside className="bg-blue-900">
+        <aside className="bg-blue-900 md:w-1/4 hidden md:flex flex-col gap-2 p-2.5">
             {props?.role === "admin" ? adminNavbar.map((admin) => {
                 const Icon = admin.icon;
                 return (
                     <button
                         className="disabled:cursor-not-allowed cursor-pointer text-white font-medium p-2"
                         disabled={props?.is_processing}
-                        onChange={() => navigate(admin.path)}
+                        onClick={() => navigate(admin.path)}
                     >
                         <Icon size={22}/>
                         {admin.label}
@@ -44,25 +25,25 @@ export default function Navbar(props?: INavbar) {
                     <button
                         className="disabled:cursor-not-allowed cursor-pointer text-white font-medium p-2"
                         disabled={props?.is_processing}
-                        onChange={() => navigate(cashier.path)}
+                        onClick={() => navigate(cashier.path)}
                     >
                         <Icon size={22}/>
                         {cashier.label}
                     </button>
                 )}
-            ) : pharmacistNavbar.map((pharmacist) => {
+            ) : props?.role === "pharmacist" ? pharmacistNavbar.map((pharmacist) => {
                 const Icon = pharmacist.icon;
                 return (
                     <button
                         className="disabled:cursor-not-allowed cursor-pointer text-white font-medium p-2"
                         disabled={props?.is_processing}
-                        onChange={() => navigate(pharmacist.path)}
+                        onClick={() => navigate(pharmacist.path)}
                     >
                         <Icon size={22}/>
                         {pharmacist.label}
                     </button>
                 )}
-            )}
+            ) : null}
         </aside>
     );
 }
