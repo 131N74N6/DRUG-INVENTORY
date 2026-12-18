@@ -23,7 +23,8 @@ const app = new Elysia()
     origin: [
         "http://localhost:5173", 
         "http://localhost:3000", 
-        "https://drug-inventory-be.vercel.app"
+        "https://drug-inventory-be.vercel.app",
+        "https://drug-inventory-five.vercel.app"
     ]
 }))
 .use(cartRouters)
