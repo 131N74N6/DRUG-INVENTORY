@@ -36,7 +36,7 @@ export const cartSchema = {
         quantity: t.Number({ error: "Invalid drug quantity" }),
         updated_at: t.Date({ error: "Invalid datetime" }),
         drug_id: t.Transform(
-            t.String({ error: "invalid user", pattern: "^[0-9A-Fa-f]{24}$" }))
+            t.String({ error: "invalid drug data", pattern: "^[0-9A-Fa-f]{24}$" }))
             .Decode((id) => new ObjectId(id)).Encode((id) => id.toHexString()
         )
     }),
