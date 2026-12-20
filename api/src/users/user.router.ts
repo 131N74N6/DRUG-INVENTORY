@@ -1,4 +1,4 @@
-import Elysia from "elysia";
+import Elysia, { t } from "elysia";
 import { userSchema } from "./user.model";
 import userController from "./user.controller";
 import { authMiddleware } from "../auths/auth.middleware";
@@ -16,12 +16,12 @@ const userRouters = new Elysia({ prefix: "/api/v1/users" })
     return await userController.deleteOneUser(params._id);
 }, {
     auth: true,
-    params: userSchema.params,
+    params: t.Pick(userSchema.filter, ["_id"]),
     role: ["admin"]
 })
 .get("/me", async ({ user }) => {
     if (!user) throw new DrugStoreApiError(401, "Unauthorized");
-    return await userController.showUserById(user.id);
+    return await userController.showUserById(user._id);
 }, {
     auth: true
 })
@@ -29,14 +29,14 @@ const userRouters = new Elysia({ prefix: "/api/v1/users" })
     return await userController.showAllUsers(query);
 }, {
     auth: true,
-    query: userSchema.pagination,
+    query: t.Omit(userSchema.filter, ["_id"]),
     role: ["admin"]
 })
 .get("/:_id", async ({ params }) => {
     return await userController.showUserById(params._id);
 }, {
     auth: true,
-    params: userSchema.params
+    params: t.Pick(userSchema.filter, ["_id"]),
 })
 .put("/", async ({ body }) => {
     return await userController.changeOneUser(body);

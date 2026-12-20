@@ -2,6 +2,7 @@ import Elysia from "elysia";
 import jwt from "@elysiajs/jwt";
 import { DrugStoreApiError } from "../error/error.service";
 import { TAuth } from "./auth.model";
+import userRepository from "../users/user.repository";
 
 const jwtConfig = jwt({
     name: "jwt",
@@ -24,11 +25,14 @@ export const authMiddleware = new Elysia({ name: "auth.middleware" })
 
     const jwtPayload = verifiedToken as Partial<TAuth["jwtPayload"]>;
     if (!jwtPayload._id) return { user: null };
+    
+    const currentUser = await userRepository.showUserById(jwtPayload._id);
+    if (!currentUser) return { user: null };
 
     return {
         user: {
             _id: jwtPayload._id,
-            role: jwtPayload.role ?? "cashier"
+            role: currentUser.role ?? "cashier"
         }
     }
 })

@@ -23,7 +23,7 @@ const authRouters = new Elysia({ prefix: "/api/v1/auths" })
 })
 .post("/sign-out", async ({ cookie }) => {
     cookie.access_token.remove();
-    return { message: "Sign out successful" };
+    return { message: "Sign out successful" }
 })
 .post("/sign-up", async ({ body }) => {
     await authService.signUp(body);

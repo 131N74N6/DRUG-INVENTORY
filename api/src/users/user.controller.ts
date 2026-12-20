@@ -17,7 +17,7 @@ class UserController {
         return { message: "one user deleted successfully" }
     }
 
-    async showAllUsers(props: TUser["pagination"]) {
+    async showAllUsers(props: Omit<TUser["filter"], "_id">) {
         const users = await userService.showAllUsers(props);
         return { data: users, message: "users data retrieved successfully" }
     }

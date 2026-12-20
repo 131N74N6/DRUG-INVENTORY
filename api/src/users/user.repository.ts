@@ -1,10 +1,9 @@
 import { ObjectId } from "mongodb";
 import { collection } from "../mongodb/mongodb.service";
 import { TUser } from "./user.model";
-import { User } from "../auths/auth.model";
 
 class UserRepository {
-    private users = collection<Omit<User, "id">>("user");
+    private users = collection<TUser["data"]>("users");
 
     async changeOneUser(props: TUser["changeResult"]) {
         await this.users.updateOne({ _id: new ObjectId(props._id) }, {
@@ -16,10 +15,10 @@ class UserRepository {
                 image_filetype: props.image_filetype.trim(),
                 image_public_id: props.image_public_id.trim(),
                 image_resource_type: props.image_resource_type.trim(),
-                name: props.name.trim(),
+                username: props.username.trim(),
                 phone: props.phone.trim(),
                 role: props.role.trim(),
-                updatedAt: new Date()
+                updated_at: new Date()
             }
         });
     }
@@ -33,7 +32,7 @@ class UserRepository {
         await this.users.deleteOne(userId);
     }
 
-    async showAllUsers(props: TUser["pagination"]) {
+    async showAllUsers(props: Omit<TUser["filter"], "_id">) {
         const page = props.page;
         const limit = props.limit;
         const skip = (page - 1) * limit;

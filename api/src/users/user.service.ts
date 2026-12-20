@@ -18,8 +18,8 @@ class UserService {
         const gender = (props.gender !== undefined || props.gender !== "") ? 
         this.checkIsInputAString("gender", props.gender) : user.gender;
 
-        const name = (props.name !== undefined || props.name !== "") ? 
-        this.checkIsInputAString("username", props.name) : user.name;
+        const username = (props.username !== undefined || props.username !== "") ? 
+        this.checkIsInputAString("username", props.username) : user.username;
 
         const phone = (props.phone !== undefined || props.phone !== "") ? 
         this.checkIsInputAString("phone", props.phone) : user.phone;
@@ -32,7 +32,7 @@ class UserService {
                 throw new DrugStoreApiError(400, "File size is too large");
             }
 
-            if (user.image_resource_type !== "unknown" && user.image !== "unknown") {
+            if (user.image_resource_type !== "-" && user.image !== "-") {
                 await v2.uploader.destroy(user.image_public_id, {
                     resource_type: user.image_resource_type
                 });
@@ -61,8 +61,8 @@ class UserService {
                 image_filetype: uploadedFile.filetype,
                 image_public_id: uploadedFile.public_id,
                 image_resource_type: uploadedFile.resource_type,
-                name: name,
-                role: role ?? "",
+                username: username,
+                role: role,
                 phone: phone
             });
         } else {
@@ -70,13 +70,13 @@ class UserService {
                 _id: userId,
                 address: address,
                 gender: gender,
-                image: user.image ?? "unknown",
-                image_filename: user.image_filename ?? "unknown",
-                image_filetype: user.image_filetype ?? "unknown",
-                image_public_id: user.image_public_id ?? "unknown",
-                image_resource_type: user.image_resource_type ?? "unknown",
-                name: name,
-                role: role ?? "",
+                image: user.image ?? "-",
+                image_filename: user.image_filename ?? "-",
+                image_filetype: user.image_filetype ?? "-",
+                image_public_id: user.image_public_id ?? "-",
+                image_resource_type: user.image_resource_type ?? "-",
+                username: username,
+                role: role,
                 phone: phone
             });
         }
@@ -116,7 +116,7 @@ class UserService {
 
         if (!userData) return;
 
-        if (userData.image_public_id !== "unknown" && userData.image_resource_type !== "unknown") {
+        if (userData.image_public_id !== "-" && userData.image_resource_type !== "-") {
             await v2.uploader.destroy(userData.image_public_id, { 
                 resource_type: userData.image_resource_type 
             });
@@ -125,7 +125,7 @@ class UserService {
         await userRepository.deleteOneUser(userId);
     }
 
-    async showAllUsers(props: TUser["pagination"]) {
+    async showAllUsers(props: Omit<TUser["filter"], "_id">) {
         return await userRepository.showAllUsers(props);
     }
 

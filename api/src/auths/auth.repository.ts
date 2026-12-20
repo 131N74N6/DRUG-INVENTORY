@@ -1,8 +1,9 @@
 import { collection } from "../mongodb/mongodb.service";
+import { TUser } from "../users/user.model";
 import { TAuth } from "./auth.model";
 
 class AuthRepository {
-    private users = collection<TAuth["data"]>("users");
+    private users = collection<TUser["data"]>("users");
 
     async addUser(props: TAuth["signUp"]) {
         await this.users.insertOne({
