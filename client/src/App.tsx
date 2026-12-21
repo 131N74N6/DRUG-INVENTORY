@@ -5,6 +5,7 @@ import Drugs from "./drugs/Drugs";
 import Me from "./auths/Me";
 import Transactions from "./transactions/Transactions";
 import Carts from "./carts/Carts";
+import SignUp from "./auths/SignUp";
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -22,6 +23,7 @@ export default function App() {
             <BrowserRouter>
                 <Routes>
                     <Route path="/" element={<SignIn/>} />
+                    <Route path="/add-user" element={<SignUp/>} />
                     <Route path="/carts" element={<Carts/>} />
                     <Route path="/drugs" element={<Drugs/>} />
                     <Route path="/me" element={<Me/>} />

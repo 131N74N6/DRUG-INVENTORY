@@ -1,135 +1,96 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createAuthClient } from "better-auth/client";
-import { inferAdditionalFields } from "better-auth/client/plugins";
-import type { AuthServiceApi } from "../../../api/src/auths/auth.model";
 import useAuthStore from "./useAuthStore";
-import api from "../cores/api.core";
-import useAlertStore from "./useAuthStore";
+import api from "../cores/api_core";
+import useAlertStore from "../alert/useAlertStore";
+import type { ISignIn, ISignUp } from "./auth_model";
+import { useNavigate } from "react-router-dom";
+import type { IUser } from "../users/user_model";
 
 export default function useAuthService() {
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
     const setMessage = useAlertStore((state) => state.setMessage);
 
     const signedInEmail = useAuthStore((state) => state.signedInEmail);
     const signedInPassword = useAuthStore((state) => state.signedInPassword);
     const resetSignInState = useAuthStore((state) => state.resetSignInState);
 
-    const signedUpEmail = useAuthStore((state) => state.signedInEmail);
+    const signedUpEmail = useAuthStore((state) => state.signedUpEmail);
     const signedUpPassword = useAuthStore((state) => state.signedUpPassword);
+    const signedUpName = useAuthStore((state) => state.signedUpName);
+    const signedUpAddress = useAuthStore((state) => state.signedUpAddress);
+    const signedUpGender = useAuthStore((state) => state.signedUpGender);
+    const signedUpPhone = useAuthStore((state) => state.signedUpPhone);
+    const signedUpRole = useAuthStore((state) => state.signedUpRole);
     const resetSignUpState = useAuthStore((state) => state.resetSignUpState);
+    
+    const signIn = useMutation({
+        mutationFn: async () => {
+            const data = JSON.stringify({ email: signedInEmail, password: signedInPassword });
+            const endpoint = "/api/v1/auths/sign-in";
+            await api.request<ISignIn>(endpoint, { body: data, method: "POST" });
+        },
+        onError: (error) => {
+            setMessage(error.message);
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["current-user"] });
+            resetSignInState();
+            navigate("/drugs");
+        }
+    });
 
-    const authClient = createAuthClient({
-        baseURL: import.meta.env.VITE_BASE_API_URL,
-        plugins: [inferAdditionalFields<AuthServiceApi>()],
-        fetchOptions: { credentials: "include" }
-    })
+    const signOut = useMutation({
+        mutationFn: async () => {
+            const endpoint = "/api/v1/auths/sign-out";
+            await api.request(endpoint, { method: "POST" });
+        },
+        onError: (error) => {
+            setMessage(error.message);
+        },
+        onSuccess: () => {
+            resetSignInState();
+            resetSignUpState();
+        }
+    });
+
+    const signUp = useMutation({
+        mutationFn: async () => {
+            const data = JSON.stringify({ 
+                role: signedUpRole,
+                email: signedUpEmail,
+                password: signedUpPassword,
+                address: signedUpAddress,
+                gender: signedUpGender,
+                phone: signedUpPhone,
+                username: signedUpName 
+            });
+
+            const endpoint = "/api/v1/auths/sign-up";
+
+            await api.request<ISignUp>(endpoint, { body: data, method: "POST" });
+        },
+        onError: (error) => {
+            setMessage(error.message);
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["current-user"] });
+            resetSignUpState();
+        }
+    });
+    
+    const showcurrentUser = useQuery({
+        queryFn: async () => {
+            const currentUser = await api.request<IUser>("/api/v1/users/me", { method: "GET" });
+            return currentUser.data;
+        },
+        queryKey: ["current-user"],
+        retry: false
+    });
+
+    const isProcessing = [signIn, signOut, signUp].some((flag) => flag.isPending);
 
     return {
-        parseAuthError: (error: any): string => {
-            const message = error.message || "";
-
-            if (message.includes("Invalid email address")) return "Invalid email address";
-
-            if (message.includes("Too small: expected string to have >=1 characters")) {
-                if (message.includes("password")) return "Password is required";
-                if (message.includes("email")) return "Email is required";
-            }
-
-            if (message.includes("password") && message.includes("minPasswordLength")) {
-                return "Password length must be 8 characters";
-            }
-
-            if (message.includes("email") && message.includes("already exist")) {
-                return "Email already exists";
-            }
-
-            return message || "An unknown error occurred";
-        },
-        
-        signIn: useMutation({
-            mutationFn: async () => {
-                const request = await authClient.signIn.email({
-                    email: signedInEmail.trim(),
-                    password: signedInPassword.trim()
-                });
-
-                if (request.error) throw new Error(request.error.message);
-                return request.data.user;
-            },
-            onError: (error) => {
-                const errorMessage = this.parseAuthError(error);
-                setMessage(errorMessage);
-            },
-            onSuccess: async () => {
-                await queryClient.invalidateQueries({ queryKey: ["current-user"] });
-                resetSignInState();
-            }
-        }),
-
-        signOut: useMutation({
-            mutationFn: async () => {
-                const request = await authClient.signOut();
-                if (request.error) throw new Error(request.error.message);
-                return request.data;
-            },
-            onError: (error) => {
-                const errorMessage = this.parseAuthError(error);
-                setMessage(errorMessage);
-            },
-            onSuccess: () => {
-                resetSignInState();
-                resetSignUpState();
-            }
-        }),
-
-        signUp: useMutation({
-            mutationFn: async () => {
-                const request = await authClient.signUp.email({
-                    email: signedUpEmail.trim(),
-                    password: signedUpPassword.trim()
-                });
-
-                if (request.error) throw new Error(request.error.message);
-                return request.data.user;
-            },
-            onError: (error) => {
-                const errorMessage = this.parseAuthError(error);
-                setMessage(errorMessage);
-            },
-            onSuccess: async () => {
-                await queryClient.invalidateQueries({ queryKey: ["current-user"] });
-                resetSignUpState();
-            }
-        }),
-        
-        showcurrentUser: useQuery({
-            queryFn: async () => {
-                const [myResponse, sessionResponse] = await Promise.all([
-                    api.request<any>("/api/v1/users/me", { method: "GET" }),
-                    authClient.getSession()
-                ]);
-
-                if (!myResponse || !sessionResponse) return null;
-
-                return {
-                    _id: myResponse.data._id,
-                    address: myResponse.data.address,
-                    createdAt: myResponse.data.createdAt,
-                    email: myResponse.data.email,
-                    gender: myResponse.data.gender,
-                    image: myResponse.data.image,
-                    image_filename: myResponse.data.image_filename,
-                    image_filetype: myResponse.data.image_filetype,
-                    image_public_id: myResponse.data.image_public_id,
-                    image_resource_type: myResponse.data.image_resource_type,
-                    name: myResponse.data.name,
-                    phone: myResponse.data.phone,
-                    role: myResponse.data.role,
-                    user_session: sessionResponse.data?.session ?? null
-                }
-            },
-            queryKey: ["current-user"],
-            retry: false
-        })
+        isProcessing, signIn, signOut, signUp, showcurrentUser
     }
 }

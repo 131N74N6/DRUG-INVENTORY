@@ -1,5 +1,5 @@
-import { ApiError } from "./api.model";
-import type { ApiResponse } from "./api.model";
+import { ApiError } from "./api_model";
+import type { ApiResponse } from "./api_model";
 
 class Api {
     async request<S>(endpoint: string, options: RequestInit) {

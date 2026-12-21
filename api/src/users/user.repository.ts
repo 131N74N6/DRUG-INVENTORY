@@ -54,7 +54,7 @@ class UserRepository {
 
     async showUserById(id: string) {
         const userId = new ObjectId(id);
-        return await this.users.findOne({ _id: userId });
+        return await this.users.findOne({ _id: userId }, { projection: { password: 0, updated_at: 0 }});
     }
 }
 

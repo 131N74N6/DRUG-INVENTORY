@@ -1,7 +1,7 @@
 import { Menu } from "lucide-react";
 import type { INavbar } from "./navbarModel";
 import useNavbarStore from "./useNavbarStore";
-import cn from "../cores/cn.core";
+import cn from "../cores/cn_core";
 import { adminNavbar, cashierNavbar, pharmacistNavbar } from "./navbarContent";
 import { useNavigate } from "react-router-dom";
 import useAuthService from "../auths/useAuthService";
@@ -34,13 +34,13 @@ export default function Header(props?: INavbar) {
             ) : null}
             <aside
                 className={cn(
-                    "flex gap-2 flex-col p-2.5 h-full md:hidden w-3/4 top-0 left-0 z-30",
-                    "transition-transform duration-300 ease-in-out max-w-3xs",
-                    `${isNavbarAppear ? "translate-x-0" : "-translate-x-full"}`,
+                    "h-full w-3/5 z-20 md:hidden flex flex-col bg-blue-900 gap-2.5 p-2.5",
+                    "top-0 right-0 fixed transition-transform duration-300 ease-in-out",
+                    `${isNavbarAppear ? "translate-x-0" : "translate-x-full"}`,
                 )}
             >
                 <button
-                    className="disabled:cursor-not-allowed cursor-pointer text-white font-medium p-2"
+                    className="disabled:cursor-not-allowed cursor-pointer text-white p-2 flex items-center gap-3 font-mono"
                     disabled={props?.is_processing}
                     onClick={() => auth.signOut.mutate()}
                 >
@@ -51,7 +51,7 @@ export default function Header(props?: INavbar) {
                     const Icon = admin.icon;
                     return (
                         <button
-                            className="disabled:cursor-not-allowed cursor-pointer text-white font-medium p-2"
+                            className="disabled:cursor-not-allowed cursor-pointer text-white p-2 flex items-center gap-3 font-mono"
                             disabled={props?.is_processing}
                             onClick={() => navigate(admin.path)}
                         >
@@ -63,7 +63,7 @@ export default function Header(props?: INavbar) {
                     const Icon = cashier.icon;
                     return (
                         <button
-                            className="disabled:cursor-not-allowed cursor-pointer text-white font-medium p-2"
+                            className="disabled:cursor-not-allowed cursor-pointer text-white p-2 flex items-center gap-3 font-mono"
                             disabled={props?.is_processing}
                             onClick={() => navigate(cashier.path)}
                         >
@@ -75,7 +75,7 @@ export default function Header(props?: INavbar) {
                     const Icon = pharmacist.icon;
                     return (
                         <button
-                            className="disabled:cursor-not-allowed cursor-pointer text-white font-medium p-2"
+                            className="disabled:cursor-not-allowed cursor-pointer text-white p-2 flex items-center gap-3 font-mono"
                             disabled={props?.is_processing}
                             onClick={() => navigate(pharmacist.path)}
                         >

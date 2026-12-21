@@ -1,5 +1,5 @@
 import { create, type StateCreator } from "zustand";
-import type { AuthState, SignInState, SignUpState } from "./authModel";
+import type { AuthState, SignInState, SignUpState } from "./auth_model";
 
 const signInStore: StateCreator<SignInState> = (set) => ({
     signedInEmail: "",
@@ -33,12 +33,16 @@ const signUpStore: StateCreator<SignUpState> = (set) => ({
     signedUpPhone: "",
     setSignedUpPhone: (signedUpPhone: string) => set({ signedUpPhone }),
 
+    signedUpRole: "",
+    setSignedUpRole: (signedUpRole: string) => set({ signedUpRole }),
+
     resetSignUpState: () => set({
         signedUpAddress: "",
         signedUpEmail: "", 
         signedUpGender: "",
         signedUpName: "",
         signedUpPassword: "",
+        signedUpRole: "",
         signedUpPhone: ""
     })
 });

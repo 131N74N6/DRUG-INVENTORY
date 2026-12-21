@@ -7,6 +7,21 @@ export type IProtectedRoute = {
     roles?: string[];
 }
 
+export type ISignIn = {
+    email: string;
+    password: string;
+}
+
+export type ISignUp = {
+    role: string;
+    email: string;
+    password: string;
+    address: string;
+    gender: string;
+    phone: string;
+    username: string;
+}
+
 export type SignInState = {
     signedInEmail: string;
     setSignedInEmail: (signedInEmail: string) => void;
@@ -35,6 +50,9 @@ export type SignUpState = {
 
     signedUpPhone: string;
     setSignedUpPhone: (phone: string) => void;
+
+    signedUpRole: string;
+    setSignedUpRole: (role: string) => void;
 
     resetSignUpState: () => void;
 }
