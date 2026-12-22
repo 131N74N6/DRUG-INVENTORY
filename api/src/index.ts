@@ -1,4 +1,3 @@
-import "./v8-shim";
 import { Elysia } from "elysia";
 import { v2 } from "cloudinary";
 import cors from "@elysiajs/cors";
